@@ -2327,6 +2327,7 @@
     if (syncConfig && syncConfig.code) {
       headerBtn.classList.add("connected");
       const modeNames = {
+        textdb: "Bulut Ortak Depo Aktif (HTTPS Bulut JSON - 20 sn otomatik senkron)",
         jsonblob: "Bulut Ortak Depo Aktif (jsonblob - 20 sn otomatik senkron)",
         restful: "Bulut Ortak Depo Aktif (HTTPS JSON - 20 sn otomatik senkron)",
         npoint: "Bulut Ortak Depo Aktif (npoint - 20 sn otomatik senkron)",
@@ -2347,6 +2348,17 @@
       connectedBox.classList.add("hidden");
       setupBox.classList.remove("hidden");
     }
+  }
+
+  async function tryCreateTextDbBlob(payloadObj) {
+    const key = "prodepo11_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    const res = await fetch(`https://textdb.dev/api/data/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payloadObj)
+    });
+    if (!res.ok) throw new Error(`textdb HTTP ${res.status}`);
+    return { mode: "textdb", id: key };
   }
 
   async function tryCreateJsonBlob(payloadObj) {
@@ -2412,8 +2424,8 @@
     let created = null;
     const providerErrors = [];
 
-    // Coklu yedekli CORS-uyumlu bulut katmani: restful-api.dev (ACAO *) -> jsonblob.com -> npoint.io
-    for (const attempt of [tryCreateRestfulBlob, tryCreateJsonBlob, tryCreateNpointBlob]) {
+    // Coklu yedekli CORS-uyumlu bulut katmani: textdb.dev (ACAO *) -> jsonblob.com -> npoint.io
+    for (const attempt of [tryCreateTextDbBlob, tryCreateJsonBlob, tryCreateNpointBlob]) {
       try {
         created = await attempt(payloadObj);
         if (created && created.id) break;
@@ -2526,7 +2538,7 @@
 
     try {
       const decoded = decodeDolapCode(rawCode);
-      const validModes = ["jsonblob", "restful", "npoint", "gist", "local"];
+      const validModes = ["textdb", "jsonblob", "restful", "npoint", "gist", "local"];
       const mode = validModes.includes(decoded.m) ? decoded.m : "gist";
       syncConfig = {
         mode,
@@ -2564,7 +2576,13 @@
     if (!syncConfig.gistId || syncConfig.mode === "local") return;
     try {
       let response = null;
-      if (syncConfig.mode === "jsonblob") {
+      if (syncConfig.mode === "textdb") {
+        response = await fetch(`https://textdb.dev/api/data/${encodeURIComponent(syncConfig.gistId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: payloadStr
+        });
+      } else if (syncConfig.mode === "jsonblob") {
         response = await fetch(`https://jsonblob.com/api/jsonBlob/${encodeURIComponent(syncConfig.gistId)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -2631,7 +2649,15 @@
       let rawRemoteObj = null;
       const cacheBust = `?t=${Date.now()}`;
 
-      if (syncConfig.mode === "jsonblob") {
+      if (syncConfig.mode === "textdb") {
+        const res = await fetch(`https://textdb.dev/api/data/${encodeURIComponent(syncConfig.gistId)}${cacheBust}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const txt = await res.text();
+        rawRemoteObj = txt ? JSON.parse(txt) : null;
+      } else if (syncConfig.mode === "jsonblob") {
         const res = await fetch(`https://jsonblob.com/api/jsonBlob/${encodeURIComponent(syncConfig.gistId)}${cacheBust}`, {
           method: "GET",
           headers: { "Accept": "application/json" },
