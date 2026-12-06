@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Profesyonel Mutfak Deposu | TÜBİTAK 2209-A</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- UST BILGI CUBUGU -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="header-title-row">
+          <h1 class="app-title">Profesyonel Depo</h1>
+          <span class="version-badge">v1.1</span>
+        </div>
+        <button type="button" id="btnHeaderRoleSwitch" class="header-role-pill" title="Rol Değiştir">
+          <span id="headerRoleIcon" class="inline-icon" aria-hidden="true"></span>
+          <span id="headerRoleLabel">Giriş Seçilmedi</span>
+        </button>
+      </div>
+
+      <button type="button" id="btnOpenSyncDrawer" class="sync-pill-btn" title="Ortak Depo Bağlantısı">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span>Ortak Depo</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- ANA ICERIK ALANI -->
+    <main class="main-content">
+
+      <!-- ====================================================================
+           SEKME 1: DEPO & FIFO STOK LISTESI + DUZENLEME + CHEF HEPSINI ONAYLA
+           ==================================================================== -->
+      <section id="view-depo" class="view-panel active" aria-label="Depo Envanteri">
+        <div class="search-box">
+          <span class="search-box__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </span>
+          <input type="search" id="stockSearchInput" class="search-box__input" placeholder="Malzeme ara..." autocomplete="off" />
+        </div>
+
+        <div id="zoneTabsBar" class="zone-tabs-scroll" role="tablist" aria-label="Depo Bölmeleri">
+          <button type="button" class="zone-chip active" data-zone="Tümü" role="tab" aria-selected="true">Tümü</button>
+          <button type="button" class="zone-chip" data-zone="+4°C Artı Dolap" role="tab" aria-selected="false">+4°C Artı Dolap</button>
+          <button type="button" class="zone-chip" data-zone="-18°C Eksi Dolap" role="tab" aria-selected="false">-18°C Eksi Dolap</button>
+          <button type="button" class="zone-chip" data-zone="Kuru Kiler" role="tab" aria-selected="false">Kuru Kiler</button>
+          <button type="button" class="zone-chip" data-zone="Baharat Dolabı" role="tab" aria-selected="false">Baharat Dolabı</button>
+        </div>
+
+        <!-- CHEF TOPLU ONAY CUBUGU (Yalnizca Chef 7843 modunda ve bekleyen urun varsa gorunur) -->
+        <div id="chefBulkApproveBar" class="chef-bulk-bar hidden">
+          <div class="chef-bulk-bar__text">
+            Onay bekleyen <span id="chefBulkPendingCount">0</span> ürün bulunuyor.
+          </div>
+          <button type="button" id="btnApproveAllPending" class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
+            <span>Hepsini Onayla</span>
+          </button>
+        </div>
+
+        <div class="fifo-stats-strip">
+          <div class="stat-mini">
+            <span class="stat-mini__num" id="statTotalCount">0</span>
+            <span class="stat-mini__label">Toplam Ürün</span>
+          </div>
+          <div class="stat-mini critical">
+            <span class="stat-mini__num" id="statCriticalCount">0</span>
+            <span class="stat-mini__label">Kritik SKT</span>
+          </div>
+          <div class="stat-mini pending">
+            <span class="stat-mini__num" id="statPendingCount">0</span>
+            <span class="stat-mini__label">Onay Bekliyor</span>
+          </div>
+        </div>
+
+        <div id="stockListContainer" class="stock-list"></div>
+      </section>
+
+      <!-- ====================================================================
+           SEKME 2: RECETE & KALORI MOTORU + TURSU ILE KONUS + EKSIK LISTESI
+           ==================================================================== -->
+      <section id="view-recete" class="view-panel" aria-label="Reçete ve Eksik Listesi">
+        <div class="recipe-top-bar">
+          <h2 class="section-hero-title" style="font-size: 1.16rem;">Reçete ve Tedarik</h2>
+          <button type="button" id="btnOpenRecipeTursu" class="btn btn-soft btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Turşu ile Konuş</span>
+          </button>
+        </div>
+
+        <div class="subtabs-bar" role="tablist">
+          <button type="button" id="subtabRecipeBtn" class="subtab-btn active" data-subtab="recipe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <span>Reçete ve Kalori</span>
+          </button>
+          <button type="button" id="subtabShoppingBtn" class="subtab-btn" data-subtab="shopping">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span>Eksik Listesi (<span id="shoppingCountBadge">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Alt Sekme A: Recete & Kalori Motoru -->
+        <div id="subpanel-recipe">
+          <div class="panel-card">
+            <h3 class="panel-card__title">1. Depodan Malzeme Seç (FIFO Öncelikli)</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+              SKT tarihi en yakın ürünler üstte sıralanır. Reçetede kullanılacak malzemeleri seçin:
+            </p>
+            <div id="recipeIngredientPicker" class="ingredient-check-grid"></div>
+
+            <h3 class="panel-card__title" style="margin-top: 10px;">2. Pişirme Yöntemi (Fire ve Yağ Katsayısı)</h3>
+            <div id="cookingMethodPills" class="method-pills">
+              <button type="button" class="method-pill active" data-method="Soteleme">Soteleme</button>
+              <button type="button" class="method-pill" data-method="Haşlama">Haşlama</button>
+              <button type="button" class="method-pill" data-method="Izgara">Izgara</button>
+              <button type="button" class="method-pill" data-method="Fırınlama">Fırınlama</button>
+              <button type="button" class="method-pill" data-method="Kızartma">Kızartma</button>
+            </div>
+
+            <button type="button" id="btnGenerateRecipe" class="btn btn-primary btn-block">
+              Gastronomi Reçetesi ve Kalori Hesapla
+            </button>
+          </div>
+
+          <div id="activeRecipeContainer"></div>
+
+          <div class="panel-card" id="savedRecipesCard">
+            <h3 class="panel-card__title">Kayıtlı Reçeteler ve Chef Onayları</h3>
+            <div id="savedRecipesList"></div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme B: Eksik / Alisveris Listesi -->
+        <div id="subpanel-shopping" class="hidden">
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <h3 class="panel-card__title" style="margin-bottom:0;">Eksik ve Tedarik Listesi</h3>
+              <button type="button" id="btnClearCheckedShopping" class="btn btn-outline btn-sm">Listeyi Temizle</button>
+            </div>
+            <form id="manualShoppingForm" style="display:flex; gap:8px; margin-bottom:12px;">
+              <input type="text" id="manualShoppingInput" class="form-input" placeholder="Eksik ürün adı (Örn: Zeytinyağı)" required />
+              <button type="submit" class="btn btn-primary btn-sm">Ekle</button>
+            </form>
+            <div id="shoppingListContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SEKME 3: TURSU ASISTANI & MUTFAK DIREKTIFLERI (ESKI HAFIZA YERINE)
+           ==================================================================== -->
+      <section id="view-tursu" class="view-panel" aria-label="Turşu Mutfak Asistanı">
+        <div class="section-hero-header">
+          <h2 class="section-hero-title">
+            <span class="tursu-badge-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="3" rx="1"/><path d="M6 9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9Z"/><path d="M10 12c0 2 1 3.5 2 4.5 1-1 2-2.5 2-4.5"/></svg>
+            </span>
+            <span>Turşu Mutfak Asistanı</span>
+          </h2>
+          <button type="button" id="btnAddDirectiveManual" class="btn btn-soft btn-sm">+ Yeni Direktif</button>
+        </div>
+
+        <!-- Ust Bolum: Tursu Komut ve Sohbet Alani -->
+        <div class="tursu-chat-card">
+          <div id="tursuChatMessages" class="tursu-chat-messages"></div>
+
+          <div class="tursu-quick-chips" id="tursuQuickChips">
+            <button type="button" class="quick-chip" data-tursu-cmd="Zeytini +4°C Artı Dolapta kahvaltılık rafında sakla">Zeytini +4°C Artı Dolapta sakla</button>
+            <button type="button" class="quick-chip" data-tursu-cmd="Bu emri kim verdi?">Bu emri kim verdi?</button>
+            <button type="button" class="quick-chip" data-tursu-cmd="Aktif direktifler neler?">Aktif direktifler neler?</button>
+            <button type="button" class="quick-chip" data-tursu-cmd="Kritik SKT ürünleri hangileri?">Kritik SKT ürünleri</button>
+          </div>
+
+          <form id="tursuChatForm" class="tursu-input-form">
+            <input type="text" id="tursuChatInput" class="form-input" placeholder="Turşu'ya soru sor veya kalıcı mutfak emri ver..." autocomplete="off" required />
+            <button type="submit" class="btn btn-primary btn-sm" aria-label="Gönder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>Gönder</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Alt Bolum: Mutfak Direktifleri (Tursu Cekirdek Kurallari) -->
+        <div class="section-hero-header" style="margin-top: 6px; margin-bottom: 10px;">
+          <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main);">Mutfak Direktifleri (Çekirdek Kurallar)</h3>
+          <span id="directivesCountLabel" style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">0 Kural</span>
+        </div>
+
+        <div class="search-box">
+          <span class="search-box__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </span>
+          <input type="search" id="directivesSearchInput" class="search-box__input" placeholder="Direktif, ürün veya emri veren ara..." autocomplete="off" />
+        </div>
+
+        <div id="directivesListContainer" class="stock-list"></div>
+      </section>
+
+      <!-- ====================================================================
+           SEKME 4: MUTFAK & DEPO GIRISI + CHEF ONAY PANELI
+           ==================================================================== -->
+      <section id="view-giris" class="view-panel" aria-label="Mutfak ve Depo Girişi">
+        <h2 class="section-hero-title" style="margin-bottom: 14px; color: var(--text-main);">Mutfak ve Depo Girişi</h2>
+
+        <!-- Kart 1: Ogrenci / Depocu Girisi (Isim Zorunlu) -->
+        <div class="auth-card" id="studentRoleCard">
+          <div class="auth-card__head">
+            <div class="auth-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+              <div class="auth-card__title">Öğrenci / Depocu Girişi</div>
+              <div class="auth-card__sub">Ad Soyad zorunludur — yapılan tüm işlemlere adınız kaydedilir</div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label class="form-label" for="studentNameInput">Öğrenci / Depocu Adı Soyadı (Zorunlu)</label>
+            <input type="text" id="studentNameInput" class="form-input" placeholder="Örn: Zeynep Kaya" autocomplete="name" />
+          </div>
+          <div id="studentNameError" class="inline-error-msg">Devam etmek için Öğrenci / Depocu Adı Soyadı alanını doldurmalısınız.</div>
+          <button type="button" id="btnLoginStudent" class="btn btn-outline btn-block">
+            Öğrenci / Depocu Olarak Giriş Yap
+          </button>
+        </div>
+
+        <!-- Kart 2: Chef Girisi (PIN: 7843) -->
+        <div class="auth-card chef-highlight" id="chefRoleCard">
+          <div class="auth-card__head">
+            <div class="auth-icon-box chef" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="auth-card__title">Chef Girişi</div>
+              <div class="auth-card__sub">Hoca / Eğitmen Yetkisi — Toplu ve Tekil Onay Mührü</div>
+            </div>
+          </div>
+
+          <div class="pin-label">PIN kodu (4 hane)</div>
+          <div class="pin-boxes" id="chefPinBoxes">
+            <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-pin-idx="0" aria-label="PIN 1. hane" />
+            <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-pin-idx="1" aria-label="PIN 2. hane" />
+            <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-pin-idx="2" aria-label="PIN 3. hane" />
+            <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-pin-idx="3" aria-label="PIN 4. hane" />
+          </div>
+          <div id="chefPinError" class="inline-error-msg" style="text-align:center;">Hatalı PIN kodu. Lütfen geçerli Chef PIN kodunu girin.</div>
+
+          <button type="button" id="btnLoginChef" class="btn btn-primary btn-block">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Chef Modunu Aktifleştir</span>
+          </button>
+        </div>
+
+        <!-- Kart 3: Chef Onay Paneli -->
+        <div class="auth-card" id="chefApprovalPanelCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+            <div class="auth-card__title">Chef Onay Paneli</div>
+            <span id="chefPanelRoleBadge" class="chef-pill pending">Kilitli</span>
+          </div>
+          <div id="chefApprovalPanelBody"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ALT SABIT GEZINME CUBUGU (DEPO | RECETE | + | TURSU | GIRIS) -->
+    <nav class="bottom-nav" aria-label="Ana Gezinme">
+      <button type="button" class="nav-item active" data-tab="depo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Depo</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="recete">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        <span>Reçete</span>
+      </button>
+
+      <div class="nav-center-slot">
+        <button type="button" id="btnCenterPlus" class="fab-plus-btn" aria-label="Ürün Ekle Menüsü" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <button type="button" class="nav-item" data-tab="tursu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="3" rx="1"/><path d="M6 9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9Z"/><path d="M10 12c0 2 1 3.5 2 4.5 1-1 2-2.5 2-4.5"/></svg>
+        <span>Turşu</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="giris">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Giriş</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================================
+       ORTA '+' IKILI SECIM MENUSU (SIFIR EMOJI - INCE SVG IKONLAR)
+       ======================================================================== -->
+  <div id="plusMenuBackdrop" class="plus-menu-backdrop"></div>
+  <div id="plusPopoverMenu" class="plus-popover" role="menu" aria-label="Ürün Ekleme Seçenekleri">
+    <button type="button" id="btnMenuBarcodeAdd" class="plus-popover__item" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg>
+      <span>Fotoğraf / Barkod ile Ekle</span>
+    </button>
+    <button type="button" id="btnMenuManualAdd" class="plus-popover__item" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Manuel Giriş Yap</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: 2 ASAMALI GORSEL / BARKOD + MANUEL URUN EKLEME SIHIRBAZI (FAZ 5)
+       Kamera HICBIR ZAMAN otomatik acilmaz; sadece kullanici butona basinca acilir
+       ======================================================================== -->
+  <canvas id="cameraCaptureCanvas" class="hidden" aria-hidden="true"></canvas>
+  <input type="file" id="step1GalleryInput" accept="image/*" class="hidden" />
+  <input type="file" id="step2OcrFileInput" accept="image/*" class="hidden" />
+
+  <div id="addProductBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="addSheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="addSheetTitle" class="sheet-title">Ürün Onayı ve Dolap Seçimi</h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="addProductBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- 2 Asamali Ilerleme Gostergesi (Barkod / Gorsel modunda gorunur) -->
+      <div id="wizardStepsBar" class="wizard-steps-bar hidden">
+        <div id="wizPill1" class="wizard-step-pill active">Adım 1/2: Ürün ve Barkod</div>
+        <div id="wizPill2" class="wizard-step-pill">Adım 2/2: SKT Tarih Çek</div>
+      </div>
+
+      <form id="productEntryForm">
+        <!-- =================== ADIM 1/2: URUN VE BARKOD ONAYI =================== -->
+        <div id="entryWizardStep1">
+          <div id="barcodeCaptureSection" class="hidden" style="margin-bottom: 12px;">
+            <div class="camera-toolbar">
+              <button type="button" id="btnToggleCamStep1" class="btn btn-soft btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span id="labelToggleCamStep1">Kamerayı Aç</span>
+              </button>
+              <button type="button" id="btnPickImgStep1" class="btn btn-outline btn-sm">
+                <span>Galeriden Görsel Seç</span>
+              </button>
+            </div>
+
+            <div id="step1CameraStatus" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;" class="hidden"></div>
+
+            <!-- Istege Bagli Canli Kamera Alani (Varsayilan Gizli - Asla Otomatik Acilmaz) -->
+            <div id="step1CameraBox" class="camera-stage-box hidden">
+              <video id="step1CameraVideo" autoplay playsinline muted></video>
+              <div class="camera-guide-frame">
+                <span class="camera-guide-label">Ürün Etiketi / Barkod Alanı</span>
+              </div>
+              <div class="camera-capture-bar">
+                <button type="button" id="btnSnapStep1" class="btn btn-primary btn-sm" style="flex:1;">Kare Yakala</button>
+                <button type="button" id="btnCloseCamStep1" class="btn btn-outline btn-sm">Kamerayı Kapat</button>
+              </div>
+            </div>
+
+            <div id="step1SnapshotBox" class="snapshot-preview-box hidden">
+              <img id="step1SnapshotImg" alt="Ürün önizleme" />
+              <div style="font-size: 0.76rem; color: var(--text-secondary);">
+                <strong>Görsel Alındı</strong>
+                <div id="step1SnapshotMeta">Aşağıdan ürün adını onaylayıp 2. adıma geçebilirsiniz.</div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label class="form-label" for="barcodeInput">
+                <span>Barkod No Gir (Opsiyonel)</span>
+                <button type="button" id="btnDemoBarcodeFill" class="btn btn-soft btn-sm" style="padding: 3px 9px; font-size: 0.7rem;">Test: 8690504012345</button>
+              </label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="barcodeInput" class="form-input" placeholder="Örn: 8690504012345" autocomplete="off" />
+                <button type="button" id="btnLookupBarcode" class="btn btn-primary btn-sm">Sorgula</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="barcodeMemoryBanner" class="barcode-memory-banner">
+            <strong>Hafızadan Tanındı:</strong> <span id="memoryRecognizedLabel">-</span>
+            <div style="font-size: 0.76rem; margin-top: 3px;">
+              Ürün adı ve kalori bilgisi katalogdan otomatik yüklendi. Miktarı onaylayıp yeni SKT aşamasına geçebilirsiniz.
+            </div>
+          </div>
+
+          <div class="confirm-hero">
+            <div id="confirmFoodThumb" class="confirm-hero__thumb" aria-hidden="true"></div>
+            <div class="confirm-hero__fields">
+              <div class="form-group" id="productNameFieldGroup">
+                <label class="form-label" for="entryProductName">
+                  <span>Ürün Adı:</span>
+                  <span class="verified-inline" id="entryVerifiedBadge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Onaylandı
+                  </span>
+                </label>
+                <input type="text" id="entryProductName" class="form-input" placeholder="Örn: Zeytin, Beyaz Peynir, Kuzu Kuşbaşı..." required />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="entryQuantityValue">Miktar</label>
+                  <input type="number" step="0.1" min="0.1" id="entryQuantityValue" class="form-input" value="1" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="entryQuantityUnit">Birim</label>
+                  <select id="entryQuantityUnit" class="form-select">
+                    <option value="kg">kg</option>
+                    <option value="g">g</option>
+                    <option value="L">L</option>
+                    <option value="mL">mL</option>
+                    <option value="adet">adet</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group" id="manualInlineDateGroup">
+              <label class="form-label" for="entryExpiryDateManual">Son Tüketim Tarihi (SKT)</label>
+              <input type="date" id="entryExpiryDateManual" class="form-input" />
+            </div>
+            <div class="form-group" id="productKcalFieldGroup">
+              <label class="form-label" for="entryKcal100g">100g Kalori (kcal)</label>
+              <input type="number" min="0" max="1000" id="entryKcal100g" class="form-input" placeholder="Örn: 145" value="120" />
+            </div>
+          </div>
+
+          <div style="font-size: 0.89rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+            Depolama Alanı Seçin
+          </div>
+          <div id="entryZoneGrid" class="zone-selector-grid">
+            <button type="button" class="zone-option-btn" data-select-zone="-18°C Eksi Dolap">
+              <span class="zone-float-pill hidden" data-ai-pill="-18°C Eksi Dolap">AI Önerisi</span>
+              -18°C Eksi
+            </button>
+            <button type="button" class="zone-option-btn" data-select-zone="+4°C Artı Dolap">
+              <span class="zone-float-pill hidden" data-ai-pill="+4°C Artı Dolap">AI Önerisi</span>
+              <span class="zone-float-pill defrost hidden" id="defrostOverridePill">Çözdürme / Aktif</span>
+              +4°C Artı
+            </button>
+            <button type="button" class="zone-option-btn" data-select-zone="Kuru Kiler">
+              <span class="zone-float-pill hidden" data-ai-pill="Kuru Kiler">AI Önerisi</span>
+              Kuru Kiler
+            </button>
+            <button type="button" class="zone-option-btn" data-select-zone="Baharat Dolabı">
+              <span class="zone-float-pill hidden" data-ai-pill="Baharat Dolabı">AI Önerisi</span>
+              Baharatlık
+            </button>
+          </div>
+
+          <div id="entryAiNoteCallout" class="ai-note-callout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <div><strong>AI Notu:</strong> <span id="entryAiNoteText">Ürün adını girdiğinizde ideal saklama bölmesi otomatik önerilir.</span></div>
+          </div>
+
+          <button type="button" id="btnProceedStep2" class="btn btn-primary btn-block hidden" style="padding: 13px;">
+            Onayla ve Sonraki Aşamaya Geç (Tarih Çek)
+          </button>
+
+          <button type="submit" id="btnSubmitManualDirect" class="btn btn-primary btn-block" style="padding: 13px;">
+            Depoya Kaydet
+          </button>
+        </div>
+
+        <!-- =================== ADIM 2/2: SKT TARIH CEKME =================== -->
+        <div id="entryWizardStep2" class="hidden">
+          <div class="step2-product-summary">
+            <div id="step2SummaryThumb" class="food-thumb" aria-hidden="true"></div>
+            <div style="flex:1; min-width:0;">
+              <div id="step2SummaryTitle" style="font-weight:800; font-size:0.95rem; color:var(--forest);">-</div>
+              <div id="step2SummaryMeta" style="font-size:0.77rem; color:var(--text-secondary);">-</div>
+            </div>
+          </div>
+
+          <div class="camera-toolbar">
+            <button type="button" id="btnToggleCamStep2" class="btn btn-soft btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span id="labelToggleCamStep2">SKT İçin Kamerayı Aç</span>
+            </button>
+            <button type="button" id="btnPickOcrStep2" class="btn btn-outline btn-sm">
+              <span>SKT Fotoğrafı Yükle</span>
+            </button>
+          </div>
+
+          <div id="step2CameraStatus" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;" class="hidden"></div>
+
+          <!-- Istege Bagli SKT Canli Kamera & Tarih Hizalama Cercevesi -->
+          <div id="step2CameraBox" class="camera-stage-box hidden">
+            <video id="step2CameraVideo" autoplay playsinline muted></video>
+            <div class="camera-guide-frame skt-frame">
+              <span class="camera-guide-label">SKT / STT Tarih Hizalama Çerçevesi</span>
+            </div>
+            <div class="camera-capture-bar">
+              <button type="button" id="btnSnapStep2" class="btn btn-primary btn-sm" style="flex:1;">Tarih Karesini Yakala</button>
+              <button type="button" id="btnCloseCamStep2" class="btn btn-outline btn-sm">Kamerayı Kapat</button>
+            </div>
+          </div>
+
+          <div id="step2SnapshotBox" class="snapshot-preview-box hidden">
+            <img id="step2SnapshotImg" alt="SKT görsel önizleme" />
+            <div style="font-size: 0.76rem; color: var(--text-secondary);">
+              <strong>SKT Görseli Alındı</strong>
+              <div id="ocrFeedbackText">Aşağıdan okunan tarihi kontrol edebilir veya manuel seçebilirsiniz.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="step2OcrTextInput">OCR Tarih Deseni Ayrıştırıcı (GG.AA.YYYY veya AA.YYYY)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="step2OcrTextInput" class="form-input" placeholder="Örn: SKT 18.08.2027 veya 08.2027" autocomplete="off" />
+              <button type="button" id="btnParseOcrDate" class="btn btn-soft btn-sm">Ayrıştır</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="entryExpiryDate">Son Tüketim Tarihi (SKT - Manuel Seçici)</label>
+            <input type="date" id="entryExpiryDate" class="form-input" />
+          </div>
+
+          <div class="form-row-2" style="margin-top: 10px;">
+            <button type="button" id="btnBackToStep1" class="btn btn-outline">Geri (Adım 1/2)</button>
+            <button type="submit" id="btnSubmitProduct" class="btn btn-primary">Depoya Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: DEPO ICI URUN DUZENLEME MODALI (AD / MIKTAR / BIRIM / BOLME / SKT)
+       ======================================================================== -->
+  <div id="editProductBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="editProductTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="editProductTitle" class="sheet-title">Ürünü Düzenle</h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="editProductBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="editProductForm">
+        <input type="hidden" id="editProdId" />
+        <div class="confirm-hero" style="align-items:center;">
+          <div id="editProdThumb" class="confirm-hero__thumb" style="width:74px; height:74px;" aria-hidden="true"></div>
+          <div class="confirm-hero__fields">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="editProdName">Ürün Adı</label>
+              <input type="text" id="editProdName" class="form-input" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editProdQty">Miktar</label>
+            <input type="number" step="0.05" min="0.05" id="editProdQty" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editProdUnit">Birim</label>
+            <select id="editProdUnit" class="form-select">
+              <option value="kg">kg (Kilo)</option>
+              <option value="g">g (Gram)</option>
+              <option value="L">L (Litre)</option>
+              <option value="mL">mL (Mililitre)</option>
+              <option value="adet">adet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editProdZone">Saklama Bölmesi</label>
+            <select id="editProdZone" class="form-select">
+              <option value="+4°C Artı Dolap">+4°C Artı Dolap</option>
+              <option value="-18°C Eksi Dolap">-18°C Eksi Dolap</option>
+              <option value="Kuru Kiler">Kuru Kiler</option>
+              <option value="Baharat Dolabı">Baharat Dolabı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editProdDate">Son Tüketim Tarihi (SKT)</label>
+            <input type="date" id="editProdDate" class="form-input" required />
+          </div>
+        </div>
+
+        <button type="submit" id="btnSaveEditedProduct" class="btn btn-primary btn-block" style="padding: 13px;">
+          Değişiklikleri Kaydet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: URUN DETAYI, COZDURME, BITTI & CHEF ONAY MUHRU
+       ======================================================================== -->
+  <div id="productDetailBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailSheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="detailSheetTitle" class="sheet-title">Ürün Detayı</h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="productDetailBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="productDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: MUTFAK DIREKTIFI EKLE / DUZENLE
+       ======================================================================== -->
+  <div id="directiveEditBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="directiveSheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="directiveSheetTitle" class="sheet-title">Mutfak Direktifi Düzenle</h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="directiveEditBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="directiveEditForm">
+        <input type="hidden" id="editDirectiveId" />
+        <div class="form-group">
+          <label class="form-label" for="editDirectiveTitle">Direktif Başlığı</label>
+          <input type="text" id="editDirectiveTitle" class="form-input" placeholder="Örn: Zeytin Saklama Kuralı" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editDirectiveProduct">İlgili Ürün (Opsiyonel)</label>
+            <input type="text" id="editDirectiveProduct" class="form-input" placeholder="Örn: Zeytin" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editDirectiveZone">Saklama Bölmesi</label>
+            <select id="editDirectiveZone" class="form-select">
+              <option value="Genel Mutfak Kuralı">Genel Mutfak Kuralı</option>
+              <option value="+4°C Artı Dolap">+4°C Artı Dolap</option>
+              <option value="-18°C Eksi Dolap">-18°C Eksi Dolap</option>
+              <option value="Kuru Kiler">Kuru Kiler</option>
+              <option value="Baharat Dolabı">Baharat Dolabı</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editDirectiveRuleText">Kural / Emir Metni</label>
+          <textarea id="editDirectiveRuleText" class="form-textarea" rows="3" placeholder="Örn: Zeytini +4°C Artı Dolapta kahvaltılık rafında kapalı kapta sakla." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Direktifi Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: RECETE ICINDEN ACILAN TURSU SOHBET PENCERESI
+       ======================================================================== -->
+  <div id="tursuQuickChatBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="recipeTursuTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="recipeTursuTitle" class="sheet-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Turşu ile Konuş (Reçete Bağlamı)</span>
+        </h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="tursuQuickChatBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="recipeTursuContextBanner" class="ai-note-callout" style="margin-bottom: 10px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <div id="recipeTursuContextText">Aktif dolap stoğu ve reçete bağlamı yüklendi.</div>
+      </div>
+      <div id="recipeTursuMessages" class="tursu-chat-messages" style="border: 1px solid var(--border-light); border-radius: 14px; margin-bottom: 10px;"></div>
+      <form id="recipeTursuForm" style="display:flex; gap:8px;">
+        <input type="text" id="recipeTursuInput" class="form-input" placeholder="Aktif reçete veya stok hakkında Turşu'ya sor..." autocomplete="off" required />
+        <button type="submit" class="btn btn-primary btn-sm">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: ORTAK DEPO BAGLANTISI (GIT REPOSU ACMADAN KOD ILE BAGLANTI)
+       ======================================================================== -->
+  <div id="syncDrawerBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="syncSheetTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="syncSheetTitle" class="sheet-title">Ortak Depo Bağlantısı</h2>
+        <button type="button" class="sheet-close-btn" data-close-sheet="syncDrawerBackdrop" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="syncStatusBox" class="ai-note-callout" style="margin-bottom: 14px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <div>
+          <strong>Durum:</strong> <span id="syncStatusText">Yerel Depo Modu (Bağlı değil)</span>
+          <div id="syncLastUpdatedText" style="font-size: 0.72rem; margin-top: 2px; opacity: 0.85;"></div>
+        </div>
+      </div>
+
+      <div id="syncConnectedActions" class="hidden" style="margin-bottom: 14px;">
+        <div class="form-label">Paylaşılabilir Depo Bağlantı Kodu:</div>
+        <div id="activeDolapCodeDisplay" class="code-box">DEPO-...</div>
+        <div class="form-row-2" style="margin-top: 8px;">
+          <button type="button" id="btnCopyDolapCode" class="btn btn-soft btn-sm">Kodu Kopyala</button>
+          <button type="button" id="btnManualSyncNow" class="btn btn-primary btn-sm">Şimdi Eşitle</button>
+        </div>
+        <button type="button" id="btnDisconnectSync" class="btn btn-danger btn-sm btn-block" style="margin-top: 8px;">Bağlantıyı Kes</button>
+      </div>
+
+      <div id="syncSetupForms">
+        <div class="panel-card" style="box-shadow:none; background: var(--bg-page); margin-bottom: 12px;">
+          <h3 class="panel-card__title">1. Yeni Ortak Depo Oluştur (Tek Tıkla)</h3>
+          <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 10px;">
+            Hesap veya şifre gerekmeden çoklu yedekli bulut depolama üzerinde anında ortak depo açar ve paylaşılabilir <strong>DEPO-...</strong> bağlantı kodu üretir.
+          </p>
+          <button type="button" id="btnCreateAutoCloudDepot" class="btn btn-primary btn-block">
+            Otomatik Ortak Depo ve DEPO Kodu Oluştur
+          </button>
+        </div>
+
+        <div class="panel-card" style="box-shadow:none; background: var(--bg-page); margin-bottom: 12px;">
+          <h3 class="panel-card__title">2. Mevcut Ortak Depoya Bağlan</h3>
+          <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 8px;">
+            Diğer cihazda üretilen <strong>DEPO-...</strong> (veya <strong>DOLAP-...</strong>) bağlantı kodunu yapıştırın. Envanter, Turşu direktifleri ve Chef onayları kalıcı eşitlenir.
+          </p>
+          <div class="form-group">
+            <input type="text" id="joinDolapCodeInput" class="form-input" placeholder="Depo Bağlantı Kodu (DEPO-...)" autocomplete="off" />
+          </div>
+          <button type="button" id="btnJoinSharedGist" class="btn btn-outline btn-block">
+            Mevcut Ortak Depoya Bağlan
+          </button>
+        </div>
+
+        <details style="background: var(--bg-page); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px 12px;">
+          <summary style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); cursor: pointer;">
+            Gelişmiş: Kişisel GitHub Token ile Gizli Gist Oluştur
+          </summary>
+          <div style="margin-top: 10px;">
+            <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 8px;">
+              Yalnızca gizli veri bloğu (Secret Gist JSON) oluşturulur; yeni Git deposu açılmaz.
+            </p>
+            <div class="form-group">
+              <input type="password" id="gistTokenInput" class="form-input" placeholder="Erişim / Yetki Kodu (Token)" autocomplete="off" />
+            </div>
+            <button type="button" id="btnCreateSharedGist" class="btn btn-soft btn-block btn-sm">
+              Gizli Gist ile Depo Kodu Üret
+            </button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 7: ILK ACILIS ROL SECIM EKRANI (OGRENCI ISIM ZORUNLU & CHEF 7843)
+       ======================================================================== -->
+  <div id="welcomeRoleBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeRoleTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="welcomeRoleTitle" class="sheet-title">Mutfak ve Depo Girişi</h2>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
+        Devam etmek için rolünüzü seçin. Öğrenci / Depocu girişinde ad soyad yazılması zorunludur.
+      </p>
+
+      <div class="auth-card" style="box-shadow:none; background: var(--bg-page); margin-bottom: 12px;">
+        <div class="auth-card__head" style="margin-bottom:8px;">
+          <div class="auth-icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          </div>
+          <div>
+            <div class="auth-card__title">Öğrenci / Depocu Girişi</div>
+            <div class="auth-card__sub">Ad Soyad zorunludur</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="welcomeStudentName" class="form-input" placeholder="Öğrenci / Depocu Adı Soyadı (Zorunlu)" autocomplete="name" />
+        </div>
+        <div id="welcomeStudentError" class="inline-error-msg">Giriş yapabilmek için Ad Soyad girmeniz zorunludur.</div>
+        <button type="button" id="btnWelcomeStudent" class="btn btn-outline btn-block">Öğrenci / Depocu Olarak Giriş Yap</button>
+      </div>
+
+      <div class="auth-card chef-highlight" style="box-shadow:none; margin-bottom: 0;">
+        <div class="auth-card__head" style="margin-bottom:8px;">
+          <div class="auth-icon-box chef" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+          </div>
+          <div>
+            <div class="auth-card__title">Chef Girişi (PIN)</div>
+            <div class="auth-card__sub">Hoca / Eğitmen onay ve toplu mühür yetkisi</div>
+          </div>
+        </div>
+        <div class="pin-boxes" id="welcomePinBoxes">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-wpin-idx="0" aria-label="Karşılama PIN 1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-wpin-idx="1" aria-label="Karşılama PIN 2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-wpin-idx="2" aria-label="Karşılama PIN 3" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-digit" data-wpin-idx="3" aria-label="Karşılama PIN 4" />
+        </div>
+        <div id="welcomePinError" class="inline-error-msg" style="text-align:center;">Hatalı PIN kodu.</div>
+        <button type="button" id="btnWelcomeChef" class="btn btn-primary btn-block">Chef Olarak Giriş Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FAZ 2 & FAZ 3: 5551 OZEL GELISTIRICI & SISTEM YONETIM PANELI
+       (Yalnizca Chef PIN kutusuna 5551 girildiginde acilir — Normal arayuzden erisilemez)
+       ======================================================================== -->
+  <section id="devControlOverlay" class="dev-console-overlay" role="dialog" aria-modal="true" aria-label="Geliştirici ve Sistem Yönetim Paneli">
+    <header class="dev-topbar">
+      <div class="dev-topbar__brand">
+        <span class="dev-status-led" aria-hidden="true"></span>
+        <span class="dev-topbar__title">SYS.DEV // GELİŞTİRİCİ VE SİSTEM YÖNETİM PANELİ</span>
+        <span class="dev-pin-tag">AUTH: 5551</span>
+      </div>
+      <button type="button" id="btnExitDevPanel" class="dev-btn dev-btn-amber">
+        Mutfak Arayüzüne Dön
+      </button>
+    </header>
+
+    <nav class="dev-nav-tabs" aria-label="Geliştirici Modülleri">
+      <button type="button" class="dev-tab-btn active" data-dev-tab="logs">1. Sistem ve Değişiklik Logları</button>
+      <button type="button" class="dev-tab-btn" data-dev-tab="errors">2. Hata Yakalayıcı ve Gemini Çıktısı (<span id="devErrorCountBadge">0</span>)</button>
+      <button type="button" class="dev-tab-btn" data-dev-tab="depots">3. Çoklu Depo Gezgini</button>
+      <button type="button" class="dev-tab-btn" data-dev-tab="canvas">4. AI Düşünme Planı ve Canvas</button>
+    </nav>
+
+    <div class="dev-workspace">
+      <!-- MODUL 1: SISTEM VE DEGISIKLIK LOGLARI -->
+      <div id="dev-panel-logs" class="dev-panel active">
+        <div class="dev-card">
+          <div class="dev-card__head">
+            <h3 class="dev-card__title">Sistem, Giriş ve Değişiklik Logları</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="devLogFilterCat" class="dev-select" style="width:auto;">
+                <option value="all">Tüm Kategoriler</option>
+                <option value="auth">Giriş / Rol</option>
+                <option value="stock">Stok / Envanter</option>
+                <option value="directive">Turşu Direktifi</option>
+                <option value="sync">Ortak Depo / Sync</option>
+                <option value="system">Sistem</option>
+              </select>
+              <button type="button" id="btnDevClearLogs" class="dev-btn dev-btn-red">Logları Temizle</button>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <input type="search" id="devLogSearchInput" class="dev-input" placeholder="Log ara (Örn: Öğrenci, Chef, 5551, Zeytin)..." />
+          </div>
+          <div id="devSystemLogsList"></div>
+        </div>
+      </div>
+
+      <!-- MODUL 2: ARKA PLAN HATA YAKALAYICI & GEMINI TEKNIK CIKTI IHRACATCISI -->
+      <div id="dev-panel-errors" class="dev-panel">
+        <div class="dev-card">
+          <div class="dev-card__head">
+            <h3 class="dev-card__title">Arka Plan Hata Yakalayıcı ve Gemini Çıktı İhracatçısı</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnDevTriggerTestError" class="dev-btn dev-btn-amber">Yapay Test Hatası Tetikle</button>
+              <button type="button" id="btnDevCopyGeminiReport" class="dev-btn dev-btn-emerald">Gemini'ye Atılacak Teknik Çıktı Oluştur (Kopyala)</button>
+              <button type="button" id="btnDevDownloadGeminiJson" class="dev-btn">JSON İndir</button>
+              <button type="button" id="btnDevClearErrors" class="dev-btn dev-btn-red">Hataları Temizle</button>
+            </div>
+          </div>
+          <div id="devErrorLogsList" style="margin-bottom: 12px;"></div>
+          <div style="font-size:0.75rem; color:#94A3B8; margin-bottom:6px;">Oluşturulan Gemini Teknik Hata ve Durum Paketi:</div>
+          <pre id="devGeminiExportPreview" class="dev-pre">Henüz teknik çıktı oluşturulmadı. Yukarıdaki butona tıklayarak anlık sistem ve hata paketini üretebilirsiniz.</pre>
+        </div>
+      </div>
+
+      <!-- MODUL 3: COKLU DEPO GEZGINI -->
+      <div id="dev-panel-depots" class="dev-panel">
+        <div class="dev-card">
+          <div class="dev-card__head">
+            <h3 class="dev-card__title">Çoklu Depo Gezgini (Bağlı ve Kayıtlı Ortak Depolar)</h3>
+          </div>
+          <form id="devAddDepotForm" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; margin-bottom:12px;">
+            <input type="text" id="devDepotLabelInput" class="dev-input" placeholder="Depo Adı (Örn: Pastane Deposu)" required />
+            <input type="text" id="devDepotCodeInput" class="dev-input" placeholder="DOLAP-... kodu veya boş bırak (Yerel)" />
+            <button type="submit" class="dev-btn dev-btn-emerald">Depo Kaydet</button>
+          </form>
+          <div id="devDepotsGrid" class="dev-depot-grid"></div>
+        </div>
+
+        <div id="devDepotInspectorCard" class="dev-card hidden">
+          <div class="dev-card__head">
+            <h3 id="devInspectorTitle" class="dev-card__title">Depo Ham JSON ve İçerik İnceleyici</h3>
+            <button type="button" id="btnCloseDepotInspector" class="dev-btn">Kapat</button>
+          </div>
+          <pre id="devDepotRawJson" class="dev-pre"></pre>
+        </div>
+      </div>
+
+      <!-- MODUL 4: AI DUSUNME PLANI & GELISTIRME CANVAS'I (EXPORT / IMPORT) -->
+      <div id="dev-panel-canvas" class="dev-panel">
+        <div class="dev-card">
+          <div class="dev-card__head">
+            <h3 class="dev-card__title">AI Düşünme Planı ve Geliştirme Canvas'ı</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnCanvasExportJson" class="dev-btn dev-btn-emerald">JSON Dışa Aktar (Export)</button>
+              <button type="button" id="btnCanvasExportMd" class="dev-btn">Markdown Dışa Aktar</button>
+              <button type="button" id="btnCanvasImportFileBtn" class="dev-btn dev-btn-amber">Dosyadan İçe Aktar (Import)</button>
+              <input type="file" id="devCanvasImportFile" accept=".json,.md,.txt" class="hidden" />
+            </div>
+          </div>
+
+          <form id="devCanvasAddForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+            <input type="hidden" id="devCanvasEditId" />
+            <div style="display:grid; grid-template-columns: 1fr 210px; gap:8px;">
+              <input type="text" id="devCanvasTitleInput" class="dev-input" placeholder="Blok Başlığı (Örn: Faz 12 Mimari Kararı)" required />
+              <select id="devCanvasCatSelect" class="dev-select">
+                <option value="AI Düşünme Planı">AI Düşünme Planı</option>
+                <option value="Mimari Karar">Mimari Karar</option>
+                <option value="Geliştirme Notu">Geliştirme Notu</option>
+              </select>
+            </div>
+            <textarea id="devCanvasBodyInput" class="dev-textarea" rows="3" placeholder="Detaylı plan, mimari gerekçe veya sonraki geliştirme notlarını yazın..." required></textarea>
+            <div style="display:flex; gap:8px;">
+              <button type="submit" id="btnSaveCanvasBlock" class="dev-btn dev-btn-emerald">Canvas Bloğunu Kaydet</button>
+              <button type="button" id="btnCancelCanvasEdit" class="dev-btn hidden">Düzenlemeyi İptal Et</button>
+            </div>
+          </form>
+
+          <div id="devCanvasNodesGrid" class="dev-canvas-grid" style="margin-bottom: 14px;"></div>
+
+          <div style="border-top: 1px solid #1E293B; padding-top: 12px;">
+            <div style="font-size:0.75rem; color:#94A3B8; margin-bottom:6px;">Metinden / JSON'dan İçe Aktar (Import):</div>
+            <textarea id="devCanvasImportText" class="dev-textarea" rows="3" placeholder='JSON dizisi ([{"title":"...","category":"...","body":"..."}]) veya Markdown metni yapıştırın...'></textarea>
+            <button type="button" id="btnCanvasImportFromText" class="dev-btn dev-btn-amber" style="margin-top:8px;">Metinden İçe Aktar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="./icons.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

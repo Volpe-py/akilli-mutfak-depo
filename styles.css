@@ -1,0 +1,2094 @@
+/* ============================================================================
+   TUBITAK 2209-A — Profesyonel Mutfak & Egitim Deposu (v1.1)
+   Rafine Tasarim Sistemi (styles.css) — Sifir Harici CDN, Sifir Emoji
+   ============================================================================ */
+
+:root {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-icon-warm: #F6F4EF;
+  --bg-ai-note: #E6F1EC;
+
+  --forest: #1B4332;
+  --forest-hover: #133124;
+  --forest-soft: #E4F2EB;
+  --forest-border: #C3DDD0;
+
+  --amber: #D97706;
+  --amber-soft: #FEF3C7;
+  --amber-border: #FCD34D;
+  --amber-text: #92400E;
+
+  --red: #DC2626;
+  --red-soft: #FEE2E2;
+  --red-border: #FCA5A5;
+  --red-text: #991B1B;
+
+  --green: #15803D;
+  --green-soft: #DCFCE7;
+  --green-text: #166534;
+
+  --zone-arti-bg: #C8ECE5;
+  --zone-arti-text: #115147;
+  --zone-eksi-bg: #CDE6FA;
+  --zone-eksi-text: #134A78;
+  --zone-kiler-bg: #E6D7C3;
+  --zone-kiler-text: #4B3821;
+  --zone-baharat-bg: #E9BA68;
+  --zone-baharat-text: #4A2D06;
+
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border-light: #E2E8F0;
+  --border-medium: #CBD5E1;
+
+  --radius-card: 18px;
+  --radius-pill: 999px;
+  --radius-sm: 12px;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.045);
+  --shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14);
+  --nav-height: 76px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background: #EDF1F5;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.48;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+}
+
+.inline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.inline-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MOBIL CERCEVE & UYGULAMA KABUGU
+   ========================================================================== */
+.app-shell {
+  width: 100%;
+  max-width: 468px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg-page);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 44px rgba(15, 23, 42, 0.08);
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 22px);
+}
+
+@media (max-width: 480px) {
+  html,
+  body {
+    background: var(--bg-page);
+  }
+  .app-shell {
+    box-shadow: none;
+    max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   UST BILGI CUBUGU (HEADER)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(248, 250, 252, 0.95);
+  backdrop-filter: blur(12px);
+  padding: 16px 18px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.75);
+}
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-title {
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--amber);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.03em;
+}
+
+.header-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  width: fit-content;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.header-role-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+.header-role-pill.is-chef {
+  background: var(--forest-soft);
+  border-color: var(--forest-border);
+  color: var(--forest);
+}
+
+.header-role-pill:hover {
+  border-color: var(--forest);
+}
+
+.sync-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--forest-soft);
+  color: var(--forest);
+  border: 1px solid var(--forest-border);
+  border-radius: var(--radius-pill);
+  padding: 8px 13px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.sync-pill-btn:active {
+  transform: scale(0.97);
+}
+
+.sync-pill-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94A3B8;
+  display: inline-block;
+}
+
+.sync-pill-btn.connected .sync-dot {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22);
+}
+
+/* ==========================================================================
+   ANA ICERIK & SEKMELER
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  padding: 14px 16px 26px;
+}
+
+.view-panel {
+  display: none;
+  animation: fadeInView 0.18s ease;
+}
+
+.view-panel.active {
+  display: block;
+}
+
+@keyframes fadeInView {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Arama Kutusu */
+.search-box {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.search-box__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.search-box__input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 42px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  font-size: 0.89rem;
+  color: var(--text-main);
+  outline: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.025);
+  transition: border-color 0.15s ease;
+}
+
+.search-box__input:focus {
+  border-color: var(--forest);
+}
+
+/* Yatay Kaydirilabilir Depo Bolmesi Sekmeleri */
+.zone-tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 12px;
+  margin-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.zone-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.zone-chip {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: #E9EEF3;
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.zone-chip.active {
+  background: var(--forest);
+  color: #FFFFFF;
+}
+
+/* Chef Toplu Onay Cubugu */
+.chef-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--forest-soft);
+  border: 1.5px solid var(--forest-border);
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+}
+
+.chef-bulk-bar__text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+
+/* Mini FIFO Ozet Seridi */
+.fifo-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.stat-mini {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+}
+
+.stat-mini__num {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.stat-mini__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stat-mini.critical .stat-mini__num {
+  color: var(--red);
+}
+
+.stat-mini.pending .stat-mini__num {
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   FIFO URUN KARTLARI
+   ========================================================================== */
+.stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.product-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 14px 14px 13px 18px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.product-card:hover {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.075);
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--green);
+}
+
+.product-card.fifo-warning::before {
+  background: var(--amber);
+}
+
+.product-card.fifo-critical::before {
+  background: var(--red);
+}
+
+.food-thumb {
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+  background: var(--bg-icon-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px;
+}
+
+.food-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.product-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.product-card__name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.chef-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chef-pill.approved {
+  background: var(--forest-soft);
+  color: var(--forest);
+}
+
+.chef-pill.pending {
+  background: var(--amber-soft);
+  color: var(--amber-text);
+}
+
+.chef-pill svg {
+  width: 12px;
+  height: 12px;
+}
+
+.product-card__qty-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.skt-tag {
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.skt-tag.safe {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+.skt-tag.warning {
+  background: var(--amber-soft);
+  color: var(--amber-text);
+}
+
+.skt-tag.critical {
+  background: var(--red-soft);
+  color: var(--red-text);
+}
+
+.product-card__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.zone-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.zone-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.zone-badge.zone-arti {
+  background: var(--zone-arti-bg);
+  color: var(--zone-arti-text);
+}
+
+.zone-badge.zone-eksi {
+  background: var(--zone-eksi-bg);
+  color: var(--zone-eksi-text);
+}
+
+.zone-badge.zone-kiler {
+  background: var(--zone-kiler-bg);
+  color: var(--zone-kiler-text);
+}
+
+.zone-badge.zone-baharat {
+  background: var(--zone-baharat-bg);
+  color: var(--zone-baharat-text);
+}
+
+.defrost-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: #DBEAFE;
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
+}
+
+.defrost-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+.product-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--bg-subtle);
+}
+
+.actor-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actor-meta svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.card-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.card-edit-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.card-edit-btn:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+  background: var(--forest-soft);
+}
+
+.empty-state {
+  background: var(--bg-surface);
+  border: 1.5px dashed var(--border-medium);
+  border-radius: var(--radius-card);
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.87rem;
+}
+
+/* ==========================================================================
+   TURSU SEKMESI & MUTFAK DIREKTIFLERI (GEM MANTIGI)
+   ========================================================================== */
+.section-hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.26rem;
+  font-weight: 800;
+  color: var(--forest);
+  letter-spacing: -0.02em;
+}
+
+.tursu-badge-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--forest);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tursu-badge-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.tursu-chat-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.tursu-chat-messages {
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #FAFBFD;
+}
+
+.chat-bubble {
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: var(--forest);
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.tursu {
+  align-self: flex-start;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-light);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-bubble__author {
+  font-size: 0.68rem;
+  font-weight: 800;
+  opacity: 0.78;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tursu-quick-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  scrollbar-width: none;
+}
+
+.tursu-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--forest-border);
+  background: var(--forest-soft);
+  color: var(--forest);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tursu-input-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+}
+
+.directive-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--forest);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.directive-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.directive-card__title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.directive-card__text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.42;
+}
+
+.directive-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bg-subtle);
+}
+
+.directive-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   MUTFAK & DEPO GIRISI + CHEF ONAY PANELI
+   ========================================================================== */
+.auth-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 17px;
+  box-shadow: var(--shadow-card);
+  border: 1.5px solid var(--border-light);
+  margin-bottom: 14px;
+}
+
+.auth-card.chef-highlight {
+  border-color: var(--forest);
+}
+
+.auth-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.auth-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bg-icon-warm);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-icon-box.chef {
+  background: var(--forest);
+  color: #FFFFFF;
+}
+
+.auth-icon-box svg {
+  width: 22px;
+  height: 22px;
+}
+
+.auth-card__title {
+  font-size: 0.99rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.auth-card__sub {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.pin-label {
+  text-align: center;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.pin-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pin-digit {
+  width: 48px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-medium);
+  background: var(--bg-page);
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pin-digit:focus {
+  border-color: var(--forest);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14);
+}
+
+.inline-error-msg {
+  color: var(--red);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: none;
+}
+
+.inline-error-msg.show {
+  display: block;
+}
+
+.chef-pending-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  background: var(--bg-page);
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  margin-bottom: 10px;
+}
+
+.chef-pending-row__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--forest);
+  flex-shrink: 0;
+}
+
+.chef-pending-row__icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ==========================================================================
+   RECETE & KALORI MOTORU + EKSIK LISTESI
+   ========================================================================== */
+.recipe-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.subtabs-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #E9EEF3;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 14px;
+}
+
+.subtab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 700;
+  padding: 9px 10px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.subtab-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.subtab-btn.active {
+  background: var(--bg-surface);
+  color: var(--forest);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+}
+
+.panel-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  margin-bottom: 14px;
+}
+
+.panel-card__title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.ingredient-check-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.ingredient-pick-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-page);
+  cursor: pointer;
+}
+
+.ingredient-pick-item.selected {
+  border-color: var(--forest);
+  background: var(--forest-soft);
+}
+
+.ingredient-pick-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ingredient-pick-left input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--forest);
+}
+
+.method-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.method-pill {
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.method-pill.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+
+.gastro-term {
+  display: inline;
+  background: var(--amber-soft);
+  color: var(--amber-text);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.calorie-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.calorie-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+}
+
+.calorie-box strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--forest);
+}
+
+.calorie-box span {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.recipe-steps-list {
+  padding-left: 18px;
+  margin: 10px 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Alisveris / Eksik Listesi Kartlari */
+.shopping-card {
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.shopping-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shopping-card__controls {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ==========================================================================
+   BUTONLAR & FORMLAR
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 11px 16px;
+  font-size: 0.87rem;
+  font-weight: 700;
+  transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.76rem;
+}
+
+.btn-primary {
+  background: var(--forest);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background: var(--forest-hover);
+}
+
+.btn-amber {
+  background: var(--amber);
+  color: #FFFFFF;
+}
+
+.btn-outline {
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1.5px solid var(--border-medium);
+}
+
+.btn-soft {
+  background: var(--forest-soft);
+  color: var(--forest);
+  border: 1px solid var(--forest-border);
+}
+
+.btn-danger {
+  background: var(--red-soft);
+  color: var(--red-text);
+  border: 1px solid var(--red-border);
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-light);
+  background: #FFFFFF;
+  color: var(--text-main);
+  font-size: 0.89rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--forest);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   ALT SABIT GEZINME CUBUGU + ORTA DAIRESEL '+' BUTONU
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 468px;
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-light);
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.05);
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+  align-items: center;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #94A3B8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 6px 2px;
+  height: 100%;
+  transition: color 0.15s ease;
+}
+
+.nav-item svg {
+  width: 21px;
+  height: 21px;
+}
+
+.nav-item.active {
+  color: var(--forest);
+}
+
+.nav-center-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+}
+
+.fab-plus-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 4px solid var(--bg-page);
+  background: var(--forest);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(27, 67, 50, 0.34);
+  transform: translateY(-16px);
+  transition: transform 0.16s ease, background 0.15s ease;
+}
+
+.fab-plus-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.fab-plus-btn:hover {
+  background: var(--forest-hover);
+}
+
+.fab-plus-btn.open {
+  transform: translateY(-16px) rotate(45deg);
+}
+
+/* '+' Ikili Secim Menusu */
+.plus-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.24);
+  z-index: 55;
+  display: none;
+}
+
+.plus-menu-backdrop.open {
+  display: block;
+}
+
+.plus-popover {
+  position: fixed;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 22px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  width: min(296px, calc(100vw - 32px));
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-float);
+  border: 1px solid var(--border-light);
+  z-index: 60;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.plus-popover.open {
+  display: block;
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.plus-popover::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 15px;
+  height: 15px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.plus-popover__item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.plus-popover__item:first-child {
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 16px 16px 0 0;
+}
+
+.plus-popover__item:last-child {
+  border-radius: 0 0 16px 16px;
+}
+
+.plus-popover__item:hover {
+  background: var(--bg-page);
+}
+
+.plus-popover__item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--forest);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   BOTTOM-SHEET MODALLAR
+   ========================================================================== */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 80;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-backdrop.open {
+  display: flex;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: 468px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.2);
+  animation: slideUpSheet 0.2s ease;
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(28px);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-handle {
+  width: 42px;
+  height: 5px;
+  border-radius: 99px;
+  background: #CBD5E1;
+  margin: 0 auto 12px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+.sheet-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-title svg {
+  width: 20px;
+  height: 20px;
+  color: var(--forest);
+}
+
+.sheet-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet-close-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.confirm-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.confirm-hero__thumb {
+  width: 92px;
+  height: 92px;
+  border-radius: 16px;
+  background: var(--bg-icon-warm);
+  padding: 9px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-hero__thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.confirm-hero__fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.verified-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green);
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.verified-inline svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zone-selector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.zone-option-btn {
+  position: relative;
+  padding: 14px 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 0.89rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.zone-option-btn.selected {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+
+.zone-float-pill {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #E2E8F0;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.zone-float-pill.defrost {
+  background: #DCEEE5;
+  color: var(--forest);
+  border: 1px solid #A7D4BE;
+}
+
+.ai-note-callout {
+  background: var(--bg-ai-note);
+  border: 1px solid var(--forest-border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--forest);
+  margin-bottom: 14px;
+}
+
+.ai-note-callout svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.barcode-memory-banner {
+  background: var(--green-soft);
+  border: 1.5px solid #86EFAC;
+  color: var(--green-text);
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  display: none;
+}
+
+.barcode-memory-banner.show {
+  display: block;
+}
+
+.chef-seal-box {
+  background: var(--forest-soft);
+  border: 1.5px solid var(--forest-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  color: var(--forest);
+  font-size: 0.82rem;
+}
+
+.code-box {
+  background: var(--bg-page);
+  border: 1.5px dashed var(--forest);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  word-break: break-all;
+  color: var(--forest);
+  margin: 8px 0;
+}
+
+.toast-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  max-width: min(420px, calc(100vw - 28px));
+  background: var(--forest);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-float);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   FAZ 5: 2 ASAMALI KAMERA SIHIRBAZI (ISTEGE BAGLI KAMERA + SKT HIZALAMA)
+   ========================================================================== */
+.wizard-steps-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.wizard-step-pill {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-light);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.wizard-step-pill.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #FFFFFF;
+}
+
+.wizard-step-pill.done {
+  background: var(--forest-soft);
+  border-color: var(--forest-border);
+  color: var(--forest);
+}
+
+.camera-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.camera-stage-box {
+  background: #0F172A;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 10px;
+  border: 1.5px solid var(--border-medium);
+}
+
+.camera-stage-box video {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-guide-frame {
+  position: absolute;
+  inset: 14px;
+  border: 2px dashed rgba(255, 255, 255, 0.72);
+  border-radius: 12px;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+}
+
+.camera-guide-frame.skt-frame {
+  inset: 30% 12%;
+  border-color: #FBBF24;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.camera-guide-label {
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.camera-capture-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #1E293B;
+}
+
+.snapshot-preview-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  margin-bottom: 10px;
+}
+
+.snapshot-preview-box img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-medium);
+}
+
+.step2-product-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--forest-soft);
+  border: 1.5px solid var(--forest-border);
+  margin-bottom: 14px;
+}
+
+.step2-product-summary .food-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 11px;
+  padding: 4px;
+}
+
+/* ==========================================================================
+   FAZ 2 & FAZ 3: 5551 OZEL GELISTIRICI & SISTEM YONETIM PANELI
+   (Koyu Teknik Slate / Terminal Mimarisi — Mutfak Arayuzunden Tamamen Bagimsiz)
+   ========================================================================== */
+.dev-console-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #090E1A;
+  color: #E2E8F0;
+  display: none;
+  flex-direction: column;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  overflow: hidden;
+}
+
+.dev-console-overlay.open {
+  display: flex;
+}
+
+.dev-topbar {
+  background: #0F172A;
+  border-bottom: 1px solid #1E293B;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dev-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dev-status-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+}
+
+.dev-topbar__title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #F8FAFC;
+  letter-spacing: 0.03em;
+}
+
+.dev-pin-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34D399;
+}
+
+.dev-nav-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #0D1424;
+  border-bottom: 1px solid #1E293B;
+  overflow-x: auto;
+}
+
+.dev-tab-btn {
+  flex: 0 0 auto;
+  background: #111827;
+  color: #94A3B8;
+  border: 1px solid #1E293B;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.dev-tab-btn.active {
+  background: #10B981;
+  color: #04120B;
+  border-color: #10B981;
+}
+
+.dev-workspace {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 28px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dev-panel {
+  display: none;
+}
+
+.dev-panel.active {
+  display: block;
+}
+
+.dev-card {
+  background: #111827;
+  border: 1px solid #1E293B;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.dev-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dev-card__title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #F1F5F9;
+}
+
+.dev-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1E293B;
+  color: #E2E8F0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.dev-btn:hover {
+  border-color: #10B981;
+}
+
+.dev-btn-emerald {
+  background: #10B981;
+  border-color: #10B981;
+  color: #03150E;
+}
+
+.dev-btn-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #FBBF24;
+}
+
+.dev-btn-red {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+}
+
+.dev-input,
+.dev-select,
+.dev-textarea {
+  width: 100%;
+  background: #090E1A;
+  color: #F1F5F9;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 0.8rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.dev-input:focus,
+.dev-select:focus,
+.dev-textarea:focus {
+  border-color: #10B981;
+}
+
+.dev-log-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0B1221;
+  border: 1px solid #1E293B;
+  border-left: 3px solid #10B981;
+  margin-bottom: 7px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.dev-log-row.cat-error {
+  border-left-color: #EF4444;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.dev-log-row.cat-auth {
+  border-left-color: #38BDF8;
+}
+
+.dev-log-row.cat-directive {
+  border-left-color: #F59E0B;
+}
+
+.dev-log-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #94A3B8;
+  font-size: 0.69rem;
+  margin-bottom: 3px;
+}
+
+.dev-pre {
+  background: #050914;
+  border: 1px solid #1E293B;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.73rem;
+  color: #A7F3D0;
+  overflow-x: auto;
+  max-height: 260px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dev-depot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.dev-canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.dev-canvas-node {
+  background: #0D1526;
+  border: 1px solid #1E293B;
+  border-top: 3px solid #10B981;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dev-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: #1E293B;
+  color: #93C5FD;
+}
+
